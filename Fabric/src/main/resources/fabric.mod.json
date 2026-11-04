@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "persistentinventorysearch",
-  "version": "1.7",
+  "version": "2.0",
 
   "name": "Persistent Inventory Search",
   "description": "Makes search queries inside the creative inventory persistent, even after switching tabs and closing the inventory.",
@@ -15,8 +15,8 @@
   "license": "All Rights Reserved",
   "icon": "icon.png",
 
-  "environment": "*",
-  "entrypoints": { "main": [ "com.serilum.persistentinventorysearch.ModFabric" ] },
+  "environment": "client",
+  "entrypoints": { "main": [ "com.serilum.persistentinventorysearch.ModFabric" ], "modmenu": [ "com.serilum.persistentinventorysearch.fabric.config.IntegrateModMenu" ] },
   "mixins": [
     "persistentinventorysearch.mixins.json"
   ],
@@ -26,13 +26,13 @@
     "fabric": "*",
     "minecraft": ">=1.21",
     "java": ">=21",
-    "collective": ">=8.40"
+    "collective": ">=8.77"
   },
 
   "custom": {
     "modmenu": {
       "links": {
-        "Donate <3" : "https://serilum.com/donate"
+        "❤ Patreon" : "https://link.serilum.com/patreon"
       }
     }
   },
@@ -44,8 +44,6 @@
 	  "If you would like to contribute too, check out https://serilum.com/donate",
 	  " ",
 	  "Membership sponsors:",
-	  " Andrean Olgo",
-	  " AnyankaT",
 	  " aternosorg",
 	  " Cherriesaurus",
 	  " Linda Jansen",
