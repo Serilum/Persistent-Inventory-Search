@@ -1,9 +1,12 @@
 package com.serilum.persistentinventorysearch.mixin;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.serilum.persistentinventorysearch.config.ConfigHandler;
+import com.serilum.persistentinventorysearch.util.Util;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.item.CreativeModeTab;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -41,7 +44,7 @@ public abstract class CreativeModeInventoryScreenMixin {
 
 		if (persistentInventorySearch$isSearchTabSelected()) {
 			if (persistentInventorySearch$shouldRestoreSearchQuery()) {
-				persistentInventorySearch$restoreSearchQuery();
+				Util.setKeptSearchQuery(searchBox, persistentInventorySearch$searchQuery);
 				refreshSearchResults();
 			}
 			persistentInventorySearch$restoreTabScroll();
@@ -60,6 +63,22 @@ public abstract class CreativeModeInventoryScreenMixin {
 		}
 	}
 
+	@Inject(method = "mouseClicked(Lnet/minecraft/client/input/MouseButtonEvent;Z)Z", at = @At(value = "HEAD"), cancellable = true)
+	public void CreativeModeInventoryScreen_mouseClicked(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if (!ConfigHandler.rightClickClearsSearch || event.button() != InputConstants.MOUSE_BUTTON_RIGHT) {
+			return;
+		}
+
+		if (!persistentInventorySearch$isSearchTabSelected() || !searchBox.isMouseOver(event.x(), event.y())) {
+			return;
+		}
+
+		searchBox.setValue("");
+		persistentInventorySearch$searchQuery = "";
+		refreshSearchResults();
+		cir.setReturnValue(true);
+	}
+
 	@Inject(method = "selectTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At(value = "HEAD"))
 	private void selectTab_head(CreativeModeTab tab, CallbackInfo ci) {
 		persistentInventorySearch$rememberTabScroll();
@@ -69,7 +88,7 @@ public abstract class CreativeModeInventoryScreenMixin {
 	private void selectTab(CreativeModeTab p_98561_, CallbackInfo ci) {
 		if (persistentInventorySearch$isSearchTabSelected()) {
 			if (persistentInventorySearch$shouldRestoreSearchQuery()) {
-				persistentInventorySearch$restoreSearchQuery();
+				Util.setKeptSearchQuery(searchBox, persistentInventorySearch$searchQuery);
 			}
 		}
 	}
@@ -87,16 +106,6 @@ public abstract class CreativeModeInventoryScreenMixin {
 	@Unique
 	private static boolean persistentInventorySearch$shouldRestoreSearchQuery() {
 		return ConfigHandler.keepSearchQuery && !persistentInventorySearch$searchQuery.isEmpty();
-	}
-
-	@Unique
-	private void persistentInventorySearch$restoreSearchQuery() {
-		searchBox.setValue(persistentInventorySearch$searchQuery);
-
-		if (ConfigHandler.selectKeptSearchQuery) {
-			searchBox.moveCursorToEnd(false);
-			searchBox.setHighlightPos(0);
-		}
 	}
 
 	@Unique
