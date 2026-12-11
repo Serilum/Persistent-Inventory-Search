@@ -34,7 +34,7 @@ public abstract class CreativeModeInventoryScreenMixin {
 		persistentInventorySearch$isInitialising = true;
 	}
 
-	@Inject(method = "init()V", at = @At(value = "TAIL"))
+	@Inject(method = "init()V", at = @At(value = "RETURN"))
 	private void CreativeModeInventoryScreen_init(CallbackInfo ci) {
 		persistentInventorySearch$isInitialising = false;
 
@@ -79,22 +79,20 @@ public abstract class CreativeModeInventoryScreenMixin {
 		cir.setReturnValue(true);
 	}
 
-	@Inject(method = "selectTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At(value = "HEAD"))
-	private void selectTab_head(CreativeModeTab tab, CallbackInfo ci) {
+	@Inject(method = "showTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At(value = "HEAD"))
+	private void CreativeModeInventoryScreen_showTab_head(CreativeModeTab tab, CallbackInfo ci) {
 		persistentInventorySearch$rememberTabScroll();
 	}
 
-	@Inject(method = "selectTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;refreshSearchResults()V"))
-	private void selectTab(CreativeModeTab p_98561_, CallbackInfo ci) {
+	@Inject(method = "showTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At(value = "TAIL"))
+	private void CreativeModeInventoryScreen_showTab_tail(CreativeModeTab tab, CallbackInfo ci) {
 		if (persistentInventorySearch$isSearchTabSelected()) {
 			if (persistentInventorySearch$shouldRestoreSearchQuery()) {
 				Util.setKeptSearchQuery(searchBox, persistentInventorySearch$searchQuery);
+				refreshSearchResults();
 			}
 		}
-	}
 
-	@Inject(method = "selectTab(Lnet/minecraft/world/item/CreativeModeTab;)V", at = @At(value = "TAIL"))
-	private void selectTab_tail(CreativeModeTab tab, CallbackInfo ci) {
 		persistentInventorySearch$restoreTabScroll();
 	}
 

@@ -1,6 +1,6 @@
 package com.serilum.persistentinventorysearch.config;
 
-import com.natamus.collective.config.DuskConfig;
+import com.serilum.collective.config.DuskConfig;
 import com.serilum.persistentinventorysearch.util.Reference;
 
 import java.util.Arrays;

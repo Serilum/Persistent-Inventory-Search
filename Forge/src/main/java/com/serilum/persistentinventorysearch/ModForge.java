@@ -1,7 +1,7 @@
 package com.serilum.persistentinventorysearch;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
 import com.serilum.persistentinventorysearch.forge.config.IntegrateForgeConfig;
 import com.serilum.persistentinventorysearch.util.Reference;
 import net.minecraftforge.eventbus.api.bus.BusGroup;
